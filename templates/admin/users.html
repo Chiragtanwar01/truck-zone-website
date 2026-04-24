@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Users — Admin{% endblock %}
+{% block content %}
+<div class="admin-wrap">
+  {% include "admin/_sidebar.html" %}
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-title">Users</div>
+      <div style="font-size:.84rem;color:var(--text-2);">{{ pagination.total }} registered</div>
+    </div>
+    <div class="admin-cnt">
+      <form method="get" style="display:flex;gap:10px;margin-bottom:1.2rem;">
+        <input class="form-control" type="text" name="q" value="{{ q }}"
+               placeholder="Search by name or email..." style="max-width:280px;">
+        <button type="submit" class="btn btn-navy btn-md">Search</button>
+        <a href="{{ url_for('admin_users') }}" class="btn btn-ghost btn-md">Clear</a>
+      </form>
+      <div class="admin-card">
+        <table class="data-tbl">
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            {% for u in pagination.items %}
+            <tr>
+              <td style="font-weight:600;">{{ u.name }}</td>
+              <td style="font-size:.84rem;">{{ u.email }}</td>
+              <td>{{ u.phone or '—' }}</td>
+              <td style="text-transform:capitalize;">{{ u.role }}</td>
+              <td style="font-size:.78rem;">{{ u.created_at.strftime('%d %b %Y') }}</td>
+              <td><span class="pill pill-{{ u.status }}">{{ u.status|title }}</span></td>
+              <td>
+                <form method="post" action="{{ url_for('admin_user_status', uid=u.id) }}" style="display:inline;">
+                  <input type="hidden" name="status" value="{{ 'suspended' if u.status=='active' else 'active' }}">
+                  <button type="submit" class="tbl-btn {% if u.status=='active' %}red{% endif %}">
+                    {{ 'Suspend' if u.status=='active' else 'Reinstate' }}
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="text-align:center;padding:2.5rem;color:var(--text-3);">No users found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if pagination.pages > 1 %}
+      <div class="pagination">
+        {% for p in pagination.iter_pages() %}
+          {% if p %}
+            <a href="{{ url_for('admin_users', page=p, q=q) }}"
+               class="page-item {% if p==pagination.page %}active{% endif %}">{{ p }}</a>
+          {% else %}
+            <span class="page-item disabled">&hellip;</span>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

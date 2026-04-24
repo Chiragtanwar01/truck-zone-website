@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }} — Buy & Sell Trucks & Buses in Delhi{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ─── HERO ─────────────────────────────────────────── */
+.hero{
+  position:relative;height:88vh;min-height:560px;
+  display:flex;align-items:center;overflow:hidden;
+}
+.hero-bg-img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center 40%;
+}
+.hero-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(108deg,rgba(12,18,32,.95) 0%,rgba(12,18,32,.78) 50%,rgba(26,64,128,.4) 100%);
+  z-index:1;
+}
+.hero-content{
+  position:relative;z-index:2;
+  max-width:1320px;margin:0 auto;padding:0 2rem;width:100%;
+}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(224,123,10,.15);border:1px solid rgba(224,123,10,.4);
+  color:var(--amber-lt);padding:5px 14px;border-radius:100px;
+  font-size:.68rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
+  margin-bottom:1.4rem;
+}
+.hero-pill-dot{width:6px;height:6px;background:var(--amber);border-radius:50%;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-h1{
+  font-family:var(--font-head);
+  font-size:clamp(3rem,6.5vw,5.6rem);
+  font-weight:900;color:var(--white);
+  line-height:.95;text-transform:uppercase;letter-spacing:-1.5px;
+  margin-bottom:1.2rem;
+}
+.hero-h1 .acc{color:var(--amber);display:block;}
+.hero-sub{
+  color:rgba(255,255,255,.68);font-size:1.05rem;font-weight:300;
+  max-width:520px;line-height:1.68;margin-bottom:2.5rem;
+}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:3.5rem;}
+.hero-stats{display:flex;gap:2.5rem;align-items:center;}
+.hero-stat-val{
+  font-family:var(--font-head);font-size:2.2rem;
+  font-weight:900;color:var(--white);line-height:1;
+}
+.hero-stat-lbl{font-size:.68rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.6px;margin-top:2px;}
+.hero-divider{width:1px;height:40px;background:rgba(255,255,255,.15);}
+
+/* ─── SEARCH BAR ────────────────────────────────────── */
+.search-wrap{
+  background:var(--white);box-shadow:0 4px 24px rgba(12,18,32,.12);
+  border-bottom:1px solid var(--border);
+}
+.search-inner{
+  max-width:1320px;margin:0 auto;padding:1.2rem 2rem;
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+}
+.srch-field{
+  padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--r);
+  font-size:.875rem;background:var(--off-white);outline:none;
+  transition:border-color .18s;color:var(--text);font-family:var(--font-body);
+}
+.srch-field:focus{border-color:var(--navy-lt);background:var(--white);}
+.srch-grow{flex:1;min-width:180px;}
+
+/* ─── TYPE CARDS ────────────────────────────────────── */
+.type-cards{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.type-card{
+  position:relative;border-radius:var(--r-xl);overflow:hidden;
+  height:240px;cursor:pointer;
+  box-shadow:var(--sh);transition:transform .22s,box-shadow .22s;
+  text-decoration:none;display:block;
+}
+.type-card:hover{transform:translateY(-4px);box-shadow:var(--sh-xl);}
+.type-card img{width:100%;height:100%;object-fit:cover;display:block;}
+.type-card-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(170deg,rgba(12,18,32,.1) 0%,rgba(12,18,32,.82) 100%);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:1.5rem;
+}
+.type-card-label{
+  font-family:var(--font-head);font-size:1.8rem;font-weight:900;
+  color:var(--white);text-transform:uppercase;letter-spacing:-.3px;line-height:1;
+}
+.type-card-count{color:rgba(255,255,255,.65);font-size:.82rem;margin-top:4px;}
+.type-card-arrow{
+  position:absolute;top:1rem;right:1rem;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.15);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s;
+}
+.type-card:hover .type-card-arrow{background:var(--amber);}
+.type-card-arrow svg{width:14px;height:14px;fill:white;}
+
+/* ─── WHY BAND ──────────────────────────────────────── */
+.why-band{background:var(--ink-2);}
+.why-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;background:rgba(255,255,255,.07);
+  margin-top:2.5rem;border-radius:var(--r-lg);overflow:hidden;
+}
+.why-item{background:var(--ink-2);padding:1.8rem 1.4rem;}
+.why-num{
+  font-family:var(--font-head);font-size:2.8rem;font-weight:900;
+  color:var(--amber);line-height:1;margin-bottom:10px;
+}
+.why-title{font-weight:700;color:var(--white);font-size:.95rem;margin-bottom:6px;}
+.why-desc{color:rgba(255,255,255,.45);font-size:.82rem;line-height:1.65;font-weight:300;}
+
+/* ─── TESTIMONIALS ──────────────────────────────────── */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.testi-card{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:1.5rem;
+}
+.testi-stars{color:var(--gold);font-size:.85rem;letter-spacing:2px;margin-bottom:10px;}
+.testi-text{
+  color:var(--text-2);font-size:.875rem;line-height:1.7;
+  margin-bottom:1.1rem;font-style:italic;
+}
+.testi-author{display:flex;align-items:center;gap:10px;}
+.testi-avatar{
+  width:38px;height:38px;border-radius:50%;overflow:hidden;flex-shrink:0;
+}
+.testi-avatar img{width:100%;height:100%;object-fit:cover;}
+.testi-name{font-weight:700;font-size:.85rem;color:var(--ink);}
+.testi-role{font-size:.72rem;color:var(--text-3);}
+
+/* ─── CTA BAND ──────────────────────────────────────── */
+.cta-band{
+  background:var(--navy);
+  padding:3.5rem 0;text-align:center;
+}
+.cta-band h2{
+  font-family:var(--font-head);font-size:clamp(1.8rem,3vw,2.5rem);
+  font-weight:900;color:var(--white);text-transform:uppercase;
+  letter-spacing:-.3px;margin-bottom:.8rem;
+}
+.cta-band p{color:rgba(255,255,255,.6);font-size:.95rem;max-width:480px;margin:0 auto 2rem;}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <img class="hero-bg-img"
+    src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1800&q=85"
+    alt="Commercial trucks on road">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-pill">
+      <span class="hero-pill-dot"></span>
+      Delhi's No.1 Trucks &amp; Buses Exchange
+    </div>
+    <h1 class="hero-h1">
+      Buy &amp; Sell
+      <span class="acc">Trucks &amp; Buses</span>
+    </h1>
+    <p class="hero-sub">
+      RC-verified listings. Transparent pricing. Expert support across Delhi NCR.
+      Find your next commercial vehicle or sell yours — fast and hassle-free.
+    </p>
+    <div class="hero-cta">
+      <a href="{{ url_for('vehicles') }}" class="btn btn-amber btn-xl">Browse Vehicles</a>
+      <a href="{{ url_for('signup') }}" class="btn btn-outline-w btn-xl">List Your Vehicle</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-val">{{ total_ct }}+</div>
+        <div class="hero-stat-lbl">Live Listings</div>
+      </div>
+      <div class="hero-divider"></div>
+      <div>
+        <div class="hero-stat-val">850+</div>
+        <div class="hero-stat-lbl">Deals Closed</div>
+      </div>
+      <div class="hero-divider"></div>
+      <div>
+        <div class="hero-stat-val">18 Yrs</div>
+        <div class="hero-stat-lbl">In Business</div>
+      </div>
+      <div class="hero-divider"></div>
+      <div>
+        <div class="hero-stat-val">&#x20B9;50Cr+</div>
+        <div class="hero-stat-lbl">Deals Value</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SEARCH BAR ══ -->
+<div class="search-wrap">
+  <form class="search-inner" action="{{ url_for('vehicles') }}" method="get">
+    <select name="type" class="srch-field">
+      <option value="">All Types</option>
+      <option value="Truck">Trucks</option>
+      <option value="Bus">Buses</option>
+    </select>
+    <select name="brand" class="srch-field">
+      <option value="">All Brands</option>
+      <option>Tata Motors</option>
+      <option>Ashok Leyland</option>
+      <option>Eicher</option>
+      <option>Mahindra</option>
+      <option>BharatBenz</option>
+      <option>Volvo</option>
+    </select>
+    <select name="sort" class="srch-field">
+      <option value="newest">Newest First</option>
+      <option value="price_asc">Price: Low to High</option>
+      <option value="price_desc">Price: High to Low</option>
+    </select>
+    <input name="search" type="text" class="srch-field srch-grow" placeholder="Search by model, brand, location...">
+    <button type="submit" class="btn btn-navy btn-md">Search</button>
+  </form>
+</div>
+
+<!-- ══ VEHICLE TYPES ══ -->
+<div style="background:var(--white);border-bottom:1px solid var(--border);">
+  <div class="container section-sm">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">What We Deal In</span>
+        <div class="heading-xl">Trucks &amp; <span class="acc">Buses</span></div>
+        <p class="sub-text">Only commercial vehicles — nothing else. Focused, verified, trusted.</p>
+      </div>
+    </div>
+    <div class="type-cards">
+      <a href="{{ url_for('vehicles') }}?type=Truck" class="type-card">
+        <img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=900&q=85" alt="Trucks">
+        <div class="type-card-overlay">
+          <div class="type-card-label">Trucks</div>
+          <div class="type-card-count">{{ trucks_ct }} verified listings — Tata, Eicher, BharatBenz &amp; more</div>
+        </div>
+        <div class="type-card-arrow">
+          <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+        </div>
+      </a>
+      <a href="{{ url_for('vehicles') }}?type=Bus" class="type-card">
+        <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=900&q=85" alt="Buses">
+        <div class="type-card-overlay">
+          <div class="type-card-label">Buses</div>
+          <div class="type-card-count">{{ buses_ct }} verified listings — Ashok Leyland, Volvo &amp; more</div>
+        </div>
+        <div class="type-card-arrow">
+          <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FEATURED VEHICLES ══ -->
+<div class="container section">
+  <div class="section-header">
+    <div>
+      <span class="eyebrow">Hand-Picked</span>
+      <div class="heading-xl">Featured <span class="acc">Vehicles</span></div>
+      <p class="sub-text">Verified listings — ready to inspect and buy today</p>
+    </div>
+    <a href="{{ url_for('vehicles') }}" class="see-all">View All Listings &rsaquo;</a>
+  </div>
+  {% if featured %}
+  <div class="v-grid">
+    {% for v in featured %}
+    <a href="{{ url_for('vehicle_detail', vid=v.id) }}" class="card card-hover v-card">
+      <div class="v-card-img">
+        {% if v.cover %}
+          <img src="{{ url_for('uploaded_file', filename=v.cover) }}"
+               alt="{{ v.title }}"
+               onerror="this.src='https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=600&q=80'">
+        {% else %}
+          <img src="https://images.unsplash.com/photo-{% if v.vehicle_type=='Bus' %}1544620347-c4fd4a3d5957{% else %}1601584115197-04ecc0da31d7{% endif %}?w=600&q=80" alt="{{ v.title }}">
+        {% endif %}
+        <span class="v-badge badge-feat">Featured</span>
+        <span class="v-type-badge">{{ v.vehicle_type }}</span>
+      </div>
+      <div class="v-card-body">
+        <div class="v-title">{{ v.title }}</div>
+        <div class="v-meta">
+          <div class="v-meta-item">
+            <svg viewBox="0 0 24 24"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>
+            {{ v.year }}
+          </div>
+          <div class="v-meta-item">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+            {{ v.km_driven | fmt_km }}
+          </div>
+          <div class="v-meta-item">
+            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            {{ v.location.split(',')[0] }}
+          </div>
+        </div>
+        <div class="v-tags">
+          <span class="v-tag">{{ v.fuel }}</span>
+          {% if v.gvw %}<span class="v-tag">{{ v.gvw }}</span>{% endif %}
+          {% if v.engine_cc %}<span class="v-tag">{{ v.engine_cc }}</span>{% endif %}
+        </div>
+        <div class="v-foot">
+          <div>
+            <div class="v-price">{{ v.price | fmt_price }}</div>
+            <div class="v-price-note">Negotiable</div>
+          </div>
+          <span class="btn btn-amber btn-sm">View Details</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:3rem;color:var(--text-2);">No featured vehicles yet. <a href="{{ url_for('vehicles') }}" style="color:var(--amber);font-weight:600;">Browse all listings</a></div>
+  {% endif %}
+</div>
+
+<!-- ══ WHY US ══ -->
+<div class="why-band">
+  <div class="container section">
+    <span class="eyebrow" style="color:rgba(255,255,255,.4);">Why TruckBazaar</span>
+    <div class="heading-xl" style="color:var(--white);">Built For <span class="acc">Serious Deals</span></div>
+    <div class="why-grid">
+      <div class="why-item">
+        <div class="why-num">01</div>
+        <div class="why-title">RC Verified</div>
+        <div class="why-desc">Every vehicle undergoes a 25-point check. Ownership, loans, challans — verified before going live.</div>
+      </div>
+      <div class="why-item">
+        <div class="why-num">02</div>
+        <div class="why-title">Best Pricing</div>
+        <div class="why-desc">Market-linked pricing updated daily. Never overpay or undersell your commercial vehicle.</div>
+      </div>
+      <div class="why-item">
+        <div class="why-num">03</div>
+        <div class="why-title">48-Hr Finance</div>
+        <div class="why-desc">Tied up with 10+ NBFCs across Delhi NCR. Minimal docs, fast approval, low interest.</div>
+      </div>
+      <div class="why-item">
+        <div class="why-num">04</div>
+        <div class="why-title">Free Inspection</div>
+        <div class="why-desc">Our certified engineers visit you. Physical report, mechanical check, photo documentation — free.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RECENT LISTINGS ══ -->
+{% if recent %}
+<div style="background:var(--white);">
+  <div class="container section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Just Added</span>
+        <div class="heading-xl">Latest <span class="acc">Listings</span></div>
+        <p class="sub-text">Fresh vehicles added this week</p>
+      </div>
+      <a href="{{ url_for('vehicles') }}" class="see-all">See All &rsaquo;</a>
+    </div>
+    <div class="v-grid">
+      {% for v in recent %}
+      <a href="{{ url_for('vehicle_detail', vid=v.id) }}" class="card card-hover v-card">
+        <div class="v-card-img">
+          {% if v.cover %}
+            <img src="{{ url_for('uploaded_file', filename=v.cover) }}"
+                 alt="{{ v.title }}"
+                 onerror="this.src='https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=600&q=80'">
+          {% else %}
+            <img src="https://images.unsplash.com/photo-{% if v.vehicle_type=='Bus' %}1544620347-c4fd4a3d5957{% else %}1601584115197-04ecc0da31d7{% endif %}?w=600&q=80" alt="{{ v.title }}">
+          {% endif %}
+          {% if v.status == 'sold' %}<span class="v-badge badge-sold">Sold</span>{% endif %}
+          <span class="v-type-badge">{{ v.vehicle_type }}</span>
+        </div>
+        <div class="v-card-body">
+          <div class="v-title">{{ v.title }}</div>
+          <div class="v-meta">
+            <div class="v-meta-item"><svg viewBox="0 0 24 24"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>{{ v.year }}</div>
+            <div class="v-meta-item"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>{{ v.km_driven | fmt_km }}</div>
+            <div class="v-meta-item"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>{{ v.location.split(',')[0] }}</div>
+          </div>
+          <div class="v-tags">
+            <span class="v-tag">{{ v.fuel }}</span>
+            {% if v.gvw %}<span class="v-tag">{{ v.gvw }}</span>{% endif %}
+          </div>
+          <div class="v-foot">
+            <div>
+              <div class="v-price">{{ v.price | fmt_price }}</div>
+              <div class="v-price-note">Negotiable</div>
+            </div>
+            <span class="btn btn-navy btn-sm">View</span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ══ TESTIMONIALS ══ -->
+<div style="background:var(--mist-2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="container section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Happy Customers</span>
+        <div class="heading-xl">What Our <span class="acc">Clients Say</span></div>
+      </div>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <div class="testi-text">"Bought a Tata LPT through TruckBazaar. Thorough verification, clean RC, no hidden issues — deal closed in 4 days. Will use again."</div>
+        <div class="testi-author">
+          <div class="testi-avatar"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=80" alt="Ramesh Kumar"></div>
+          <div><div class="testi-name">Ramesh Kumar</div><div class="testi-role">Transport Business, Delhi</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <div class="testi-text">"Sold two old buses within a week. The listing process was simple, photos uploaded easily. Got better price than market."</div>
+        <div class="testi-author">
+          <div class="testi-avatar"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&q=80" alt="Arvind Sharma"></div>
+          <div><div class="testi-name">Arvind Sharma</div><div class="testi-role">Fleet Operator, Gurugram</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
+        <div class="testi-text">"Finance was arranged in 48 hours. The team helped with all documentation. Strongly recommended for anyone buying commercial vehicles."</div>
+        <div class="testi-author">
+          <div class="testi-avatar"><img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&q=80" alt="Manish Khanna"></div>
+          <div><div class="testi-name">Manish Khanna</div><div class="testi-role">Construction Firm, Noida</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CTA BAND ══ -->
+<div class="cta-band">
+  <div class="container">
+    <h2>Ready to Buy or Sell?</h2>
+    <p>Join 3,800+ businesses that trust TruckBazaar for their commercial vehicle needs across Delhi NCR.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a href="{{ url_for('vehicles') }}" class="btn btn-amber btn-lg">Browse All Vehicles</a>
+      <a href="{{ url_for('signup') }}" class="btn btn-outline-w btn-lg">Register &amp; List Free</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Add year to footer copyright via JS since Jinja `now` isn't available
+document.querySelectorAll('.footer-bottom span').forEach(el => {
+  el.innerHTML = el.innerHTML.replace('{{ now.year if now else 2025 }}', new Date().getFullYear());
+});
+</script>
+{% endblock %}

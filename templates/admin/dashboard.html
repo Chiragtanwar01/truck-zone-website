@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Admin{% endblock %}
+{% block extra_css %}<style>
+.charts-row{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:1.5rem;}
+.bar-wrap{display:flex;align-items:flex-end;gap:9px;height:140px;padding-top:8px;}
+.bar-grp{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar-fill{background:var(--navy-lt);border-radius:4px 4px 0 0;width:100%;transition:opacity .2s;cursor:pointer;}
+.bar-fill:hover{opacity:.75;}
+.bar-lbl{font-size:.65rem;color:var(--text-3);font-weight:600;}
+.prog-wrap{display:flex;flex-direction:column;gap:11px;padding:.5rem 0;}
+.prog-row{display:flex;flex-direction:column;gap:5px;}
+.prog-top{display:flex;justify-content:space-between;font-size:.78rem;}
+.prog-lbl{font-weight:600;color:var(--text);}
+.prog-val{font-weight:700;color:var(--ink);}
+.progress{height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+.progress-bar{height:100%;border-radius:4px;background:var(--navy-lt);}
+</style>{% endblock %}
+
+{% block content %}
+<div class="admin-wrap">
+  {% include "admin/_sidebar.html" %}
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-title">Dashboard</div>
+      <div class="admin-user">
+        <div style="text-align:right;">
+          <div style="font-weight:700;font-size:.86rem;color:var(--ink);">{{ current_user.name }}</div>
+          <div style="font-size:.72rem;color:var(--text-3);">{{ current_user.email }}</div>
+        </div>
+        <div class="admin-avatar">{{ current_user.name[0].upper() }}</div>
+      </div>
+    </div>
+    <div class="admin-cnt">
+
+      <!-- Metrics -->
+      <div class="metrics-row">
+        <div class="metric amber"><div class="metric-label">Total Listings</div><div class="metric-val">{{ total_v }}</div><div class="metric-note">{{ active_v }} active · {{ sold_v }} sold</div></div>
+        <div class="metric"><div class="metric-label">Trucks</div><div class="metric-val">{{ trucks_ct }}</div><div class="metric-note metric-up">Active listings</div></div>
+        <div class="metric"><div class="metric-label">Buses</div><div class="metric-val">{{ buses_ct }}</div><div class="metric-note metric-up">Active listings</div></div>
+        <div class="metric green"><div class="metric-label">Users</div><div class="metric-val">{{ total_u }}</div><div class="metric-note">Registered accounts</div></div>
+        <div class="metric red"><div class="metric-label">Open Enquiries</div><div class="metric-val">{{ open_enq }}</div><div class="metric-note metric-down">Needs response</div></div>
+        <div class="metric"><div class="metric-label">Total Enquiries</div><div class="metric-val">{{ total_enq }}</div><div class="metric-note">All time</div></div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-row">
+        <div class="admin-card">
+          <div class="admin-card-hd"><div class="admin-card-title">Monthly Activity</div></div>
+          <div style="padding:1rem 1.2rem 1.1rem;">
+            <div class="bar-wrap">
+              <div class="bar-grp"><div class="bar-fill" style="height:55%"></div><div class="bar-lbl">Oct</div></div>
+              <div class="bar-grp"><div class="bar-fill" style="height:72%;background:var(--amber)"></div><div class="bar-lbl">Nov</div></div>
+              <div class="bar-grp"><div class="bar-fill" style="height:48%"></div><div class="bar-lbl">Dec</div></div>
+              <div class="bar-grp"><div class="bar-fill" style="height:88%;background:var(--amber)"></div><div class="bar-lbl">Jan</div></div>
+              <div class="bar-grp"><div class="bar-fill" style="height:65%"></div><div class="bar-lbl">Feb</div></div>
+              <div class="bar-grp"><div class="bar-fill" style="height:100%;background:var(--amber)"></div><div class="bar-lbl">Mar</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="admin-card">
+          <div class="admin-card-hd"><div class="admin-card-title">By Type</div></div>
+          <div style="padding:.6rem 1.2rem 1rem;">
+            <div class="prog-wrap">
+              {% set truck_pct = ((trucks_ct / (trucks_ct + buses_ct) * 100) | round | int) if (trucks_ct + buses_ct) > 0 else 0 %}
+              {% set bus_pct = 100 - truck_pct %}
+              <div class="prog-row">
+                <div class="prog-top"><span class="prog-lbl">Trucks</span><span class="prog-val">{{ truck_pct }}%</span></div>
+                <div class="progress"><div class="progress-bar" style="width:{{ truck_pct }}%"></div></div>
+              </div>
+              <div class="prog-row">
+                <div class="prog-top"><span class="prog-lbl">Buses</span><span class="prog-val">{{ bus_pct }}%</span></div>
+                <div class="progress"><div class="progress-bar" style="width:{{ bus_pct }}%;background:var(--amber)"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Enquiries -->
+      <div class="admin-card">
+        <div class="admin-card-hd">
+          <div class="admin-card-title">Recent Enquiries</div>
+          <a href="{{ url_for('admin_enquiries') }}" class="btn btn-ghost btn-sm">View All</a>
+        </div>
+        <table class="data-tbl">
+          <thead><tr><th>Buyer</th><th>Vehicle</th><th>Phone</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for e in recent_enquiries %}
+            <tr>
+              <td style="font-weight:600">{{ e.name }}</td>
+              <td>{{ e.vehicle.title if e.vehicle else '—' }}</td>
+              <td>{{ e.phone }}</td>
+              <td>{{ e.created_at.strftime('%d %b %Y') }}</td>
+              <td><span class="pill pill-{{ e.status }}">{{ e.status|title }}</span></td>
+              <td>
+                <form method="post" action="{{ url_for('admin_enquiry_status', eid=e.id) }}" style="display:inline;">
+                  <input type="hidden" name="status" value="{{ 'active' if e.status=='pending' else 'closed' }}">
+                  <button type="submit" class="tbl-btn">{{ 'Respond' if e.status=='pending' else 'Close' }}</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-3);">No enquiries yet</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Top Vehicles -->
+      <div class="admin-card">
+        <div class="admin-card-hd">
+          <div class="admin-card-title">Top Viewed Listings</div>
+          <a href="{{ url_for('admin_vehicles') }}" class="btn btn-ghost btn-sm">Manage All</a>
+        </div>
+        <table class="data-tbl">
+          <thead><tr><th>Vehicle</th><th>Type</th><th>Price</th><th>Views</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for v in top_vehicles %}
+            <tr>
+              <td style="font-weight:600">{{ v.title }}</td>
+              <td><span class="pill pill-{{ v.vehicle_type|lower }}">{{ v.vehicle_type }}</span></td>
+              <td>{{ v.price | fmt_price }}</td>
+              <td>{{ v.views }}</td>
+              <td><span class="pill pill-{{ v.status }}">{{ v.status|title }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-3);">No vehicles yet</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if vehicle else 'Add' }} Vehicle — Admin{% endblock %}
+{% block content %}
+<div class="admin-wrap">
+  {% include "admin/_sidebar.html" %}
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-title">{{ 'Edit Vehicle' if vehicle else 'Add New Vehicle' }}</div>
+      <a href="{{ url_for('admin_vehicles') }}" class="btn btn-ghost btn-sm">&larr; Back to Listings</a>
+    </div>
+    <div class="admin-cnt">
+      <div class="admin-card">
+        <div class="admin-card-hd"><div class="admin-card-title">Vehicle Information</div></div>
+        <div style="padding:1.4rem;">
+          <form method="post" enctype="multipart/form-data"
+                action="{{ url_for('admin_edit_vehicle', vid=vehicle.id) if vehicle else url_for('admin_add_vehicle') }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+              <div class="form-group">
+                <label class="form-label">Vehicle Type *</label>
+                <select class="form-control" name="vehicle_type" required>
+                  <option value="Truck" {% if vehicle and vehicle.vehicle_type=='Truck' %}selected{% endif %}>Truck</option>
+                  <option value="Bus"   {% if vehicle and vehicle.vehicle_type=='Bus'   %}selected{% endif %}>Bus</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Brand *</label>
+                <select class="form-control" name="brand" required>
+                  {% for b in ['Tata Motors','Ashok Leyland','Eicher','Mahindra','BharatBenz','Volvo','Force Motors','SML Isuzu','Other'] %}
+                  <option {% if vehicle and vehicle.brand==b %}selected{% endif %}>{{ b }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Model Name</label>
+                <input class="form-control" type="text" name="model" placeholder="e.g. LPT 2518"
+                       value="{{ vehicle.model or '' if vehicle else '' }}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Listing Title *</label>
+                <input class="form-control" type="text" name="title" required
+                       placeholder="e.g. Tata LPT 2518 Heavy Truck"
+                       value="{{ vehicle.title if vehicle else '' }}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Year of Manufacture *</label>
+                <input class="form-control" type="number" name="year" required
+                       min="1990" max="2025" placeholder="2020"
+                       value="{{ vehicle.year if vehicle else '' }}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">KM Driven</label>
+                <input class="form-control" type="number" name="km_driven"
+                       placeholder="85000"
+                       value="{{ vehicle.km_driven if vehicle else '' }}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Asking Price (₹) *</label>
+                <input class="form-control" type="number" name="price" required
+                       placeholder="1500000"
+                       value="{{ vehicle.price if vehicle else '' }}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Fuel Type</label>
+                <select class="form-control" name="fuel">
+                  {% for f in ['Diesel','CNG','Petrol','Electric'] %}
+                  <option {% if vehicle and vehicle.fuel==f %}selected{% endif %}>{{ f }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Engine (CC)</label>
+                <input class="form-control" type="text" name="engine_cc" placeholder="5700 CC"
+                       value="{{ vehicle.engine_cc or '' if vehicle else '' }}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">GVW / Tonnage</label>
+                <input class="form-control" type="text" name="gvw" placeholder="25 Ton"
+                       value="{{ vehicle.gvw or '' if vehicle else '' }}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Permit</label>
+                <input class="form-control" type="text" name="permit" placeholder="All India"
+                       value="{{ vehicle.permit or 'All India' if vehicle else 'All India' }}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">RC Number</label>
+                <input class="form-control" type="text" name="rc_number" placeholder="DL 01 AA 1234"
+                       value="{{ vehicle.rc_number or '' if vehicle else '' }}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Location</label>
+                <input class="form-control" type="text" name="location" placeholder="Delhi NCR"
+                       value="{{ vehicle.location if vehicle else 'Delhi NCR' }}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Listing Status</label>
+                <select class="form-control" name="status">
+                  {% for s in ['active','pending','sold','archived'] %}
+                  <option value="{{ s }}" {% if vehicle and vehicle.status==s %}selected{% endif %}>{{ s|title }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-group" style="grid-column:1/-1;">
+                <label class="form-label">Description</label>
+                <textarea class="form-control" name="description" rows="4"
+                          placeholder="Describe the vehicle's condition, service history, documents...">{{ vehicle.description or '' if vehicle else '' }}</textarea>
+              </div>
+              <div class="form-group" style="display:flex;align-items:center;gap:10px;">
+                <input type="checkbox" name="is_featured" id="is_featured"
+                       {% if vehicle and vehicle.is_featured %}checked{% endif %}
+                       style="accent-color:var(--navy);width:16px;height:16px;">
+                <label for="is_featured" class="form-label" style="margin:0;">Show as Featured Listing</label>
+              </div>
+            </div>
+
+            <!-- Existing images (edit mode) -->
+            {% if vehicle and vehicle.images %}
+            <div style="margin-top:1.2rem;">
+              <label class="form-label">Current Photos</label>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+                {% for img in vehicle.images %}
+                <div style="position:relative;">
+                  <img src="{{ url_for('uploaded_file', filename=img) }}"
+                       style="width:90px;height:70px;object-fit:cover;border-radius:7px;border:1px solid var(--border);">
+                  <label style="position:absolute;top:3px;right:3px;background:rgba(192,57,43,.85);
+                                border-radius:3px;padding:2px 5px;cursor:pointer;display:flex;align-items:center;">
+                    <input type="checkbox" name="remove_image" value="{{ img }}"
+                           style="accent-color:white;width:12px;height:12px;">
+                    <span style="color:white;font-size:.6rem;margin-left:3px;">Remove</span>
+                  </label>
+                </div>
+                {% endfor %}
+              </div>
+              <div class="form-hint">Check "Remove" on any photo to delete it when you save.</div>
+            </div>
+            {% endif %}
+
+            <!-- Photo upload -->
+            <div style="margin-top:1.2rem;">
+              <label class="form-label">{{ 'Add More Photos' if vehicle else 'Upload Photos' }}</label>
+              <div style="border:2px dashed var(--border-dk);border-radius:10px;padding:2rem;text-align:center;cursor:pointer;transition:all .18s;"
+                   onclick="document.getElementById('photo-input').click()"
+                   ondragover="this.style.borderColor='var(--navy-lt)'"
+                   ondragleave="this.style.borderColor='var(--border-dk)'">
+                <div style="font-size:.9rem;color:var(--text-2);">
+                  <strong style="color:var(--navy);">Click to upload</strong> or drag &amp; drop photos here
+                </div>
+                <div style="font-size:.73rem;color:var(--text-3);margin-top:4px;">
+                  JPEG, PNG, WebP — max 10MB each, up to 15 photos
+                </div>
+                <input type="file" id="photo-input" name="images" multiple
+                       accept=".jpg,.jpeg,.png,.webp" style="display:none"
+                       onchange="previewPhotos(this)">
+              </div>
+              <div id="preview-row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:1.5rem;">
+              <button type="submit" class="btn btn-amber btn-lg">
+                {{ 'Save Changes' if vehicle else 'Create Listing' }}
+              </button>
+              <a href="{{ url_for('admin_vehicles') }}" class="btn btn-ghost btn-lg">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function previewPhotos(input) {
+  const row = document.getElementById('preview-row');
+  Array.from(input.files).forEach(file => {
+    const url = URL.createObjectURL(file);
+    const div = document.createElement('div');
+    div.style.cssText = 'width:80px;height:62px;border-radius:6px;overflow:hidden;border:1px solid var(--border);flex-shrink:0;';
+    const img = document.createElement('img');
+    img.src = url;
+    img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+    div.appendChild(img);
+    row.appendChild(div);
+  });
+}
+</script>
+{% endblock %}

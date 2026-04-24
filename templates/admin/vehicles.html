@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Vehicles — Admin{% endblock %}
+{% block content %}
+<div class="admin-wrap">
+  {% include "admin/_sidebar.html" %}
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-title">Vehicle Listings</div>
+      <a href="{{ url_for('admin_add_vehicle') }}" class="btn btn-amber btn-sm">+ Add Vehicle</a>
+    </div>
+    <div class="admin-cnt">
+      <!-- Filter bar -->
+      <form method="get" style="display:flex;gap:10px;margin-bottom:1.2rem;flex-wrap:wrap;">
+        <input class="form-control" type="text" name="q" placeholder="Search title, brand..."
+               value="{{ filters.q }}" style="max-width:240px;">
+        <select class="form-control" name="type" style="max-width:130px;">
+          <option value="">All Types</option>
+          <option value="Truck" {% if filters.type=='Truck' %}selected{% endif %}>Trucks</option>
+          <option value="Bus"   {% if filters.type=='Bus'   %}selected{% endif %}>Buses</option>
+        </select>
+        <select class="form-control" name="status" style="max-width:140px;">
+          <option value="">All Status</option>
+          {% for s in ['active','pending','sold','archived'] %}
+          <option value="{{ s }}" {% if filters.status==s %}selected{% endif %}>{{ s|title }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-navy btn-md">Filter</button>
+        <a href="{{ url_for('admin_vehicles') }}" class="btn btn-ghost btn-md">Clear</a>
+      </form>
+
+      <div class="admin-card">
+        <table class="data-tbl">
+          <thead>
+            <tr><th>#</th><th>Photo</th><th>Vehicle</th><th>Type</th><th>Year</th><th>Price</th><th>Status</th><th>Views</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            {% for v in pagination.items %}
+            <tr>
+              <td style="color:var(--text-3);font-size:.78rem;">{{ v.id }}</td>
+              <td>
+                {% if v.cover %}
+                <img src="{{ url_for('uploaded_file', filename=v.cover) }}"
+                     class="tbl-thumb"
+                     onerror="this.src='https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=80&q=70'">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-{% if v.vehicle_type=='Bus' %}1544620347-c4fd4a3d5957{% else %}1601584115197-04ecc0da31d7{% endif %}?w=80&q=70"
+                     class="tbl-thumb">
+                {% endif %}
+              </td>
+              <td style="font-weight:600;max-width:200px;">
+                <a href="{{ url_for('vehicle_detail', vid=v.id) }}" target="_blank"
+                   style="color:var(--ink);text-decoration:none;" title="{{ v.title }}">
+                  {{ v.title[:35] }}{{ '...' if v.title|length > 35 else '' }}
+                </a>
+              </td>
+              <td><span class="pill pill-{{ v.vehicle_type|lower }}">{{ v.vehicle_type }}</span></td>
+              <td>{{ v.year }}</td>
+              <td>{{ v.price | fmt_price }}</td>
+              <td><span class="pill pill-{{ v.status }}">{{ v.status|title }}</span></td>
+              <td>{{ v.views }}</td>
+              <td>
+                <a href="{{ url_for('admin_edit_vehicle', vid=v.id) }}" class="tbl-btn">Edit</a>
+                <form method="post" action="{{ url_for('admin_delete_vehicle', vid=v.id) }}"
+                      style="display:inline;"
+                      onsubmit="return confirm('Delete this listing permanently?')">
+                  <button type="submit" class="tbl-btn red">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" style="text-align:center;padding:2.5rem;color:var(--text-3);">No vehicles found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if pagination.pages > 1 %}
+      <div class="pagination">
+        {% if pagination.has_prev %}
+          <a href="{{ url_for('admin_vehicles', page=pagination.prev_num, **filters) }}" class="page-item">&larr;</a>
+        {% endif %}
+        {% for p in pagination.iter_pages() %}
+          {% if p %}
+            <a href="{{ url_for('admin_vehicles', page=p, **filters) }}"
+               class="page-item {% if p==pagination.page %}active{% endif %}">{{ p }}</a>
+          {% else %}
+            <span class="page-item disabled">&hellip;</span>
+          {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+          <a href="{{ url_for('admin_vehicles', page=pagination.next_num, **filters) }}" class="page-item">&rarr;</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

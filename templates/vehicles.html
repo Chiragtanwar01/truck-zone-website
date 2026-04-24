@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}Browse {{ filters.type or 'All Vehicles' }} — {{ site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-hero{
+  background:var(--ink);border-bottom:3px solid var(--amber);
+  padding:2rem 0;
+}
+.page-hero h1{
+  font-family:var(--font-head);font-size:1.9rem;font-weight:900;
+  color:var(--white);text-transform:uppercase;letter-spacing:-.2px;
+}
+.breadcrumb{font-size:.78rem;color:rgba(255,255,255,.35);margin-bottom:5px;}
+.breadcrumb a{color:rgba(255,255,255,.35);text-decoration:none;}
+.breadcrumb a:hover{color:var(--amber);}
+.breadcrumb span{color:var(--amber);}
+
+.listings-layout{
+  max-width:1320px;margin:0 auto;padding:2rem;
+  display:grid;grid-template-columns:248px 1fr;gap:24px;align-items:start;
+}
+.filter-input-inline{
+  width:100%;padding:8px 10px;
+  border:1.5px solid var(--border);border-radius:6px;
+  font-size:.84rem;color:var(--text);background:var(--off-white);
+  outline:none;font-family:var(--font-body);
+  transition:border-color .18s;
+}
+.filter-input-inline:focus{border-color:var(--navy-lt);}
+.filter-range{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+
+.toolbar{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:1.2rem;padding-bottom:1rem;
+  border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;
+}
+.toolbar-count{font-size:.875rem;color:var(--text-2);}
+.toolbar-count strong{color:var(--ink);font-weight:700;}
+.empty-state{
+  grid-column:1/-1;text-align:center;
+  padding:4rem 1rem;color:var(--text-2);
+}
+.empty-state h3{
+  font-family:var(--font-head);font-size:1.4rem;font-weight:800;
+  text-transform:uppercase;color:var(--ink);margin-bottom:.5rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('index') }}">Home</a> /
+      <span>{{ filters.type or 'All Vehicles' }}</span>
+    </div>
+    <h1>
+      {% if filters.type %}{{ filters.type }}s{% else %}All Commercial Vehicles{% endif %}
+      {% if filters.brand %} — {{ filters.brand }}{% endif %}
+    </h1>
+  </div>
+</div>
+
+<div class="listings-layout">
+  <!-- ── SIDEBAR ── -->
+  <aside>
+    <div class="filter-panel">
+      <h3>Filter</h3>
+      <form method="get" action="{{ url_for('vehicles') }}">
+        <div class="filter-grp">
+          <label class="filter-lbl">Keyword</label>
+          <input class="filter-input-inline" name="search" type="text"
+                 placeholder="Brand, model, location..."
+                 value="{{ filters.search }}">
+        </div>
+        <div class="filter-grp">
+          <label class="filter-lbl">Vehicle Type</label>
+          <select name="type" class="filter-input-inline">
+            <option value="">All Types</option>
+            <option value="Truck" {% if filters.type=='Truck' %}selected{% endif %}>Trucks</option>
+            <option value="Bus"   {% if filters.type=='Bus'   %}selected{% endif %}>Buses</option>
+          </select>
+        </div>
+        <div class="filter-grp">
+          <label class="filter-lbl">Brand</label>
+          <select name="brand" class="filter-input-inline">
+            <option value="">All Brands</option>
+            {% for b in brands %}
+            <option {% if filters.brand==b %}selected{% endif %}>{{ b }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-grp">
+          <label class="filter-lbl">Price Range (₹)</label>
+          <div class="filter-range">
+            <input class="filter-input-inline" name="min_price" type="number"
+                   placeholder="Min" value="{{ filters.min_price }}">
+            <input class="filter-input-inline" name="max_price" type="number"
+                   placeholder="Max" value="{{ filters.max_price }}">
+          </div>
+        </div>
+        <div class="filter-grp">
+          <label class="filter-lbl">Year Range</label>
+          <div class="filter-range">
+            <input class="filter-input-inline" name="min_year" type="number"
+                   placeholder="From" value="{{ filters.min_year }}">
+            <input class="filter-input-inline" name="max_year" type="number"
+                   placeholder="To" value="{{ filters.max_year }}">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-navy btn-md btn-block mt-2">Apply Filters</button>
+        <a href="{{ url_for('vehicles') }}" class="btn btn-ghost btn-sm btn-block mt-1">Clear All</a>
+      </form>
+    </div>
+  </aside>
+
+  <!-- ── MAIN GRID ── -->
+  <div>
+    <div class="toolbar">
+      <div class="toolbar-count">
+        Showing <strong>{{ vehicles|length }}</strong>
+        of <strong>{{ pagination.total }}</strong> vehicles
+      </div>
+      <form method="get" action="{{ url_for('vehicles') }}" style="display:flex;gap:8px;align-items:center;">
+        {% for k,v in filters.items() %}{% if k != 'sort' and v %}
+        <input type="hidden" name="{{ k }}" value="{{ v }}">
+        {% endif %}{% endfor %}
+        <select name="sort" class="filter-input-inline" style="min-width:160px;" onchange="this.form.submit()">
+          <option value="newest"     {% if filters.sort=='newest'     %}selected{% endif %}>Newest First</option>
+          <option value="price_asc"  {% if filters.sort=='price_asc'  %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if filters.sort=='price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="views"      {% if filters.sort=='views'      %}selected{% endif %}>Most Viewed</option>
+        </select>
+      </form>
+    </div>
+
+    {% if vehicles %}
+    <div class="v-grid">
+      {% for v in vehicles %}
+      <a href="{{ url_for('vehicle_detail', vid=v.id) }}" class="card card-hover v-card">
+        <div class="v-card-img">
+          {% if v.cover %}
+            <img src="{{ url_for('uploaded_file', filename=v.cover) }}"
+                 alt="{{ v.title }}"
+                 onerror="this.src='https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=600&q=80'">
+          {% else %}
+            <img src="https://images.unsplash.com/photo-{% if v.vehicle_type=='Bus' %}1544620347-c4fd4a3d5957{% else %}1601584115197-04ecc0da31d7{% endif %}?w=600&q=80"
+                 alt="{{ v.title }}">
+          {% endif %}
+          {% if v.is_featured %}<span class="v-badge badge-feat">Featured</span>{% endif %}
+          {% if v.status == 'sold' %}<span class="v-badge badge-sold">Sold</span>{% endif %}
+          <span class="v-type-badge">{{ v.vehicle_type }}</span>
+        </div>
+        <div class="v-card-body">
+          <div class="v-title">{{ v.title }}</div>
+          <div class="v-meta">
+            <div class="v-meta-item"><svg viewBox="0 0 24 24"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>{{ v.year }}</div>
+            <div class="v-meta-item"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>{{ v.km_driven | fmt_km }}</div>
+            <div class="v-meta-item"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>{{ v.location.split(',')[0] }}</div>
+          </div>
+          <div class="v-tags">
+            <span class="v-tag">{{ v.fuel }}</span>
+            {% if v.gvw %}<span class="v-tag">{{ v.gvw }}</span>{% endif %}
+            {% if v.permit %}<span class="v-tag">{{ v.permit }}</span>{% endif %}
+          </div>
+          <div class="v-foot">
+            <div>
+              <div class="v-price">{{ v.price | fmt_price }}</div>
+              <div class="v-price-note">Negotiable</div>
+            </div>
+            <span class="btn btn-amber btn-sm">View Details</span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- PAGINATION -->
+    {% if pagination.pages > 1 %}
+    <div class="pagination">
+      {% if pagination.has_prev %}
+        <a href="{{ url_for('vehicles', page=pagination.prev_num, **filters) }}" class="page-item">&larr;</a>
+      {% else %}
+        <span class="page-item disabled">&larr;</span>
+      {% endif %}
+      {% for p in pagination.iter_pages(left_edge=1,right_edge=1,left_current=2,right_current=2) %}
+        {% if p %}
+          <a href="{{ url_for('vehicles', page=p, **filters) }}"
+             class="page-item {% if p==pagination.page %}active{% endif %}">{{ p }}</a>
+        {% else %}
+          <span class="page-item disabled">&hellip;</span>
+        {% endif %}
+      {% endfor %}
+      {% if pagination.has_next %}
+        <a href="{{ url_for('vehicles', page=pagination.next_num, **filters) }}" class="page-item">&rarr;</a>
+      {% else %}
+        <span class="page-item disabled">&rarr;</span>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+      <h3>No Vehicles Found</h3>
+      <p>Try adjusting your filters or <a href="{{ url_for('vehicles') }}" style="color:var(--amber);font-weight:600;">browse all listings</a>.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+{% block title %}{{ vehicle.title }} — {{ site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.detail-wrap{max-width:1320px;margin:0 auto;padding:2rem;}
+.detail-grid{display:grid;grid-template-columns:1.15fr 0.85fr;gap:2.5rem;align-items:start;}
+
+.gallery{border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--sh);}
+.gallery-main{height:380px;background:var(--mist);overflow:hidden;cursor:zoom-in;}
+.gallery-main img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+.gallery-main:hover img{transform:scale(1.03);}
+.gallery-thumbs{display:flex;gap:8px;padding:10px;background:var(--white);}
+.g-thumb{
+  width:72px;height:54px;border-radius:6px;overflow:hidden;
+  cursor:pointer;border:2px solid transparent;transition:border-color .18s;flex-shrink:0;
+}
+.g-thumb.active{border-color:var(--navy-lt);}
+.g-thumb img{width:100%;height:100%;object-fit:cover;}
+.no-img-placeholder{
+  height:380px;background:var(--mist);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;color:var(--text-3);
+  border-radius:var(--r-xl);
+}
+.no-img-placeholder svg{width:64px;height:64px;fill:var(--border-dk);margin-bottom:12px;}
+
+.detail-side{position:sticky;top:80px;}
+.detail-price-wrap{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:1.4rem;margin-bottom:1.2rem;
+}
+.detail-price{
+  font-family:var(--font-head);font-size:2.6rem;font-weight:900;
+  color:var(--ink);line-height:1;margin-bottom:3px;
+}
+.detail-price-note{font-size:.78rem;color:var(--text-3);}
+.detail-title{
+  font-family:var(--font-head);font-size:1.7rem;font-weight:900;
+  color:var(--ink);line-height:1.1;margin:1rem 0 .4rem;text-transform:uppercase;
+}
+.detail-sub{font-size:.88rem;color:var(--text-2);margin-bottom:1rem;}
+
+.specs-card{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:1.2rem;margin-bottom:1.2rem;
+}
+.specs-card h3{
+  font-family:var(--font-head);font-size:.9rem;font-weight:800;
+  text-transform:uppercase;color:var(--ink);letter-spacing:.3px;
+  margin-bottom:1rem;padding-bottom:.7rem;border-bottom:1px solid var(--border);
+}
+.specs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.spec-item{background:var(--mist-2);border-radius:7px;padding:9px 11px;}
+.spec-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-3);font-weight:700;margin-bottom:2px;}
+.spec-val  {font-size:.875rem;font-weight:700;color:var(--ink);}
+
+.seller-card{
+  background:var(--mist);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:1.1rem;margin-bottom:1.2rem;
+}
+.seller-verified{
+  display:flex;align-items:center;gap:7px;
+  font-weight:700;font-size:.88rem;color:var(--navy);margin-bottom:3px;
+}
+.check-icon{
+  width:18px;height:18px;background:var(--success);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.check-icon svg{width:10px;height:10px;fill:white;}
+.seller-sub{font-size:.78rem;color:var(--text-2);}
+
+.enq-card{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:1.4rem;
+}
+.enq-card h3{
+  font-family:var(--font-head);font-size:1rem;font-weight:800;
+  text-transform:uppercase;color:var(--ink);margin-bottom:1rem;letter-spacing:.2px;
+}
+
+.desc-card{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:1.4rem;margin-top:1.5rem;
+}
+.desc-card h3{
+  font-family:var(--font-head);font-size:1rem;font-weight:800;
+  text-transform:uppercase;color:var(--ink);margin-bottom:.8rem;letter-spacing:.2px;
+}
+.desc-card p{font-size:.9rem;color:var(--text-2);line-height:1.7;}
+
+.related-section{max-width:1320px;margin:0 auto;padding:0 2rem 3rem;}
+.related-section h2{
+  font-family:var(--font-head);font-size:1.4rem;font-weight:900;
+  text-transform:uppercase;color:var(--ink);letter-spacing:-.2px;
+  margin-bottom:1.2rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div style="background:var(--ink);border-bottom:3px solid var(--amber);padding:.9rem 0;">
+  <div class="container" style="font-size:.78rem;color:rgba(255,255,255,.4);">
+    <a href="{{ url_for('index') }}" style="color:rgba(255,255,255,.4);">Home</a> /
+    <a href="{{ url_for('vehicles') }}" style="color:rgba(255,255,255,.4);">Vehicles</a> /
+    <a href="{{ url_for('vehicles') }}?type={{ vehicle.vehicle_type }}" style="color:rgba(255,255,255,.4);">{{ vehicle.vehicle_type }}s</a> /
+    <span style="color:var(--amber);">{{ vehicle.title }}</span>
+  </div>
+</div>
+
+<div class="detail-wrap">
+  <div class="detail-grid">
+
+    <!-- LEFT: Gallery + Description -->
+    <div>
+      {% set imgs = vehicle.images %}
+      {% if imgs %}
+      <div class="gallery">
+        <div class="gallery-main" id="gallery-main">
+          <img id="main-img" src="{{ url_for('uploaded_file', filename=imgs[0]) }}" alt="{{ vehicle.title }}">
+        </div>
+        {% if imgs|length > 1 %}
+        <div class="gallery-thumbs">
+          {% for img in imgs %}
+          <div class="g-thumb {% if loop.first %}active{% endif %}"
+               onclick="switchImg(this, '{{ url_for('uploaded_file', filename=img) }}')">
+            <img src="{{ url_for('uploaded_file', filename=img) }}" alt="Photo {{ loop.index }}">
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="no-img-placeholder">
+        <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+        <span>No photos uploaded yet</span>
+      </div>
+      {% endif %}
+
+      <!-- Description -->
+      {% if vehicle.description %}
+      <div class="desc-card">
+        <h3>Description</h3>
+        <p>{{ vehicle.description }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Specs detailed -->
+      <div class="specs-card mt-3">
+        <h3>Full Specifications</h3>
+        <div class="specs-grid">
+          <div class="spec-item"><div class="spec-label">Brand</div><div class="spec-val">{{ vehicle.brand }}</div></div>
+          <div class="spec-item"><div class="spec-label">Type</div><div class="spec-val">{{ vehicle.vehicle_type }}</div></div>
+          <div class="spec-item"><div class="spec-label">Model</div><div class="spec-val">{{ vehicle.model or '—' }}</div></div>
+          <div class="spec-item"><div class="spec-label">Year</div><div class="spec-val">{{ vehicle.year }}</div></div>
+          <div class="spec-item"><div class="spec-label">KM Driven</div><div class="spec-val">{{ vehicle.km_driven | fmt_km }}</div></div>
+          <div class="spec-item"><div class="spec-label">Fuel Type</div><div class="spec-val">{{ vehicle.fuel }}</div></div>
+          <div class="spec-item"><div class="spec-label">Engine</div><div class="spec-val">{{ vehicle.engine_cc or '—' }}</div></div>
+          <div class="spec-item"><div class="spec-label">GVW / Tonnage</div><div class="spec-val">{{ vehicle.gvw or '—' }}</div></div>
+          <div class="spec-item"><div class="spec-label">Permit</div><div class="spec-val">{{ vehicle.permit or '—' }}</div></div>
+          <div class="spec-item"><div class="spec-label">RC Number</div><div class="spec-val">{{ vehicle.rc_number or 'On Request' }}</div></div>
+          <div class="spec-item"><div class="spec-label">Location</div><div class="spec-val">{{ vehicle.location }}</div></div>
+          <div class="spec-item"><div class="spec-label">Views</div><div class="spec-val">{{ vehicle.views }}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Price + Actions + Enquiry -->
+    <div class="detail-side">
+      <div class="detail-price-wrap">
+        <div class="detail-price">{{ vehicle.price | fmt_price }}</div>
+        <div class="detail-price-note">Negotiable &middot; No hidden charges</div>
+        <div class="detail-title">{{ vehicle.title }}</div>
+        <div class="detail-sub">{{ vehicle.brand }} &middot; {{ vehicle.vehicle_type }} &middot; {{ vehicle.year }} &middot; {{ vehicle.location }}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="pill pill-{{ vehicle.vehicle_type|lower }}">{{ vehicle.vehicle_type }}</span>
+          <span class="pill pill-{{ vehicle.status }}">{{ vehicle.status|title }}</span>
+          {% if vehicle.is_featured %}<span class="pill" style="background:var(--amber-pale);color:var(--amber-dk);">Featured</span>{% endif %}
+        </div>
+      </div>
+
+      <!-- Seller -->
+      <div class="seller-card">
+        <div class="seller-verified">
+          <div class="check-icon"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+          TruckBazaar Verified Seller
+        </div>
+        <div class="seller-sub">Delhi NCR &nbsp;&middot;&nbsp; Responds within 2 hours</div>
+      </div>
+
+      <!-- Watchlist -->
+      {% if current_user.is_authenticated %}
+      <button id="watchlist-btn" onclick="toggleWatchlist({{ vehicle.id }})"
+              class="btn btn-outline btn-md btn-block mb-2"
+              style="border-color:{% if in_watchlist %}var(--amber){% else %}var(--border-dk){% endif %};
+                     color:{% if in_watchlist %}var(--amber){% else %}var(--text-2){% endif %};">
+        {{ '&#9829; Saved' if in_watchlist else '&#9825; Save to Watchlist' }}
+      </button>
+      {% endif %}
+
+      <!-- Enquiry Form -->
+      <div class="enq-card">
+        <h3>Send Enquiry</h3>
+        <form action="{{ url_for('submit_enquiry', vid=vehicle.id) }}" method="post">
+          <div class="form-group">
+            <label class="form-label">Your Name *</label>
+            <input class="form-control" type="text" name="name" required
+                   value="{{ current_user.name if current_user.is_authenticated else '' }}"
+                   placeholder="Full name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number *</label>
+            <input class="form-control" type="tel" name="phone" required
+                   value="{{ current_user.phone if current_user.is_authenticated else '' }}"
+                   placeholder="+91 XXXXX XXXXX">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <input class="form-control" type="email" name="email" required
+                   value="{{ current_user.email if current_user.is_authenticated else '' }}"
+                   placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-control" name="message" rows="3"
+                      placeholder="Any specific questions about this vehicle?">I am interested in this {{ vehicle.title }}. Please contact me.</textarea>
+          </div>
+          <button type="submit" class="btn btn-amber btn-lg btn-block">Send Enquiry</button>
+        </form>
+        <p style="font-size:.72rem;color:var(--text-3);text-align:center;margin-top:.8rem;">
+          By sending an enquiry you agree to our Terms of Use.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Related Vehicles -->
+{% if related %}
+<div class="related-section">
+  <h2>Similar <span style="color:var(--amber);">{{ vehicle.vehicle_type }}s</span></h2>
+  <div class="v-grid">
+    {% for v in related %}
+    <a href="{{ url_for('vehicle_detail', vid=v.id) }}" class="card card-hover v-card">
+      <div class="v-card-img">
+        {% if v.cover %}
+          <img src="{{ url_for('uploaded_file', filename=v.cover) }}" alt="{{ v.title }}"
+               onerror="this.src='https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=600&q=80'">
+        {% else %}
+          <img src="https://images.unsplash.com/photo-{% if v.vehicle_type=='Bus' %}1544620347-c4fd4a3d5957{% else %}1601584115197-04ecc0da31d7{% endif %}?w=600&q=80" alt="{{ v.title }}">
+        {% endif %}
+        <span class="v-type-badge">{{ v.vehicle_type }}</span>
+      </div>
+      <div class="v-card-body">
+        <div class="v-title">{{ v.title }}</div>
+        <div class="v-meta">
+          <div class="v-meta-item"><svg viewBox="0 0 24 24"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>{{ v.year }}</div>
+          <div class="v-meta-item"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>{{ v.km_driven | fmt_km }}</div>
+        </div>
+        <div class="v-foot">
+          <div class="v-price">{{ v.price | fmt_price }}</div>
+          <span class="btn btn-amber btn-sm">View</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function switchImg(thumb, src) {
+  document.getElementById('main-img').src = src;
+  document.querySelectorAll('.g-thumb').forEach(t => t.classList.remove('active'));
+  thumb.classList.add('active');
+}
+
+async function toggleWatchlist(vid) {
+  const btn = document.getElementById('watchlist-btn');
+  const res = await fetch(`/vehicle/${vid}/watchlist`, {method:'POST'});
+  const data = await res.json();
+  if (data.saved) {
+    btn.innerHTML = '&#9829; Saved';
+    btn.style.borderColor = 'var(--amber)';
+    btn.style.color = 'var(--amber)';
+  } else {
+    btn.innerHTML = '&#9825; Save to Watchlist';
+    btn.style.borderColor = 'var(--border-dk)';
+    btn.style.color = 'var(--text-2)';
+  }
+}
+</script>
+{% endblock %}

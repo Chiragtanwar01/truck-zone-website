@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Register — {{ site_name }}{% endblock %}
+{% block extra_css %}
+<style>
+.auth-page{min-height:100vh;display:flex;}
+.auth-left{flex:1;background:var(--ink);padding:3rem;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;}
+.auth-left-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.1;}
+.auth-left-content{position:relative;z-index:1;}
+.auth-left h2{font-family:var(--font-head);font-size:clamp(2rem,4vw,3rem);font-weight:900;color:var(--white);text-transform:uppercase;line-height:1.05;margin-top:2rem;}
+.auth-left h2 em{color:var(--amber);display:block;font-style:normal;}
+.auth-left p{color:rgba(255,255,255,.5);font-size:.93rem;margin-top:10px;line-height:1.65;max-width:300px;}
+.auth-stats{position:relative;z-index:1;display:flex;gap:2.5rem;}
+.auth-stat-val{font-family:var(--font-head);font-size:2rem;font-weight:900;color:var(--white);}
+.auth-stat-lbl{font-size:.68rem;color:rgba(255,255,255,.38);text-transform:uppercase;letter-spacing:.6px;}
+.auth-right{flex:1;max-width:540px;padding:3rem;display:flex;flex-direction:column;justify-content:center;background:var(--white);overflow-y:auto;}
+.auth-form-wrap{max-width:420px;width:100%;}
+.auth-back{font-size:.78rem;color:var(--text-3);margin-bottom:1.5rem;cursor:pointer;display:flex;align-items:center;gap:5px;text-decoration:none;}
+.auth-back:hover{color:var(--navy);}
+.auth-heading{font-family:var(--font-head);font-size:2rem;font-weight:900;color:var(--ink);margin-bottom:3px;}
+.auth-sub{font-size:.86rem;color:var(--text-2);margin-bottom:1.5rem;}
+.auth-sub a{color:var(--navy-lt);font-weight:700;}
+.check-label{display:flex;align-items:flex-start;gap:7px;font-size:.82rem;color:var(--text-2);cursor:pointer;line-height:1.5;}
+.check-label input{accent-color:var(--navy);margin-top:3px;flex-shrink:0;}
+@media(max-width:768px){.auth-left{display:none;}.auth-right{max-width:100%;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-left">
+    <img class="auth-left-img" src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=900&q=85" alt="">
+    <div class="auth-left-content">
+      <a href="{{ url_for('index') }}" class="nav-brand" style="cursor:pointer;">
+        <div class="nav-brand-mark"><svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zm-.5 1.5l1.96 2.5H17V9.5h2.5zM6 18c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm11 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg></div>
+        <span class="nav-brand-name">Truck<em>Bazaar</em></span>
+      </a>
+      <h2>Join <em>TruckBazaar</em></h2>
+      <p>Free account. Save vehicles, send enquiries, track deals and connect with verified sellers across Delhi NCR.</p>
+    </div>
+    <div class="auth-stats">
+      <div><div class="auth-stat-val">Free</div><div class="auth-stat-lbl">Registration</div></div>
+      <div><div class="auth-stat-val">24/7</div><div class="auth-stat-lbl">Support</div></div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+      <a href="{{ url_for('index') }}" class="auth-back">&larr; Back to Home</a>
+      <div class="auth-heading">Create Account</div>
+      <div class="auth-sub">Already registered? <a href="{{ url_for('login') }}">Sign in &rarr;</a></div>
+      <form method="post" action="{{ url_for('signup') }}">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input class="form-control" type="text" name="name" required placeholder="Your full name">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <input class="form-control" type="email" name="email" required placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mobile Number</label>
+            <input class="form-control" type="tel" name="phone" placeholder="+91 XXXXX XXXXX">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password * (min 8 characters)</label>
+          <input class="form-control" type="password" name="password" required minlength="8" placeholder="Create a strong password">
+        </div>
+        <div class="form-group">
+          <label class="form-label">I am a</label>
+          <select class="form-control" name="role">
+            <option value="buyer">Individual Buyer</option>
+            <option value="dealer">Dealer / Reseller</option>
+            <option value="company">Transport Company</option>
+            <option value="fleet">Fleet Operator</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="check-label">
+            <input type="checkbox" required>
+            I agree to the <a href="#" style="color:var(--navy-lt);">Terms of Use</a> and <a href="#" style="color:var(--navy-lt);">Privacy Policy</a>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-amber btn-lg btn-block">Create Account</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

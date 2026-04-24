@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Enquiries — Admin{% endblock %}
+{% block content %}
+<div class="admin-wrap">
+  {% include "admin/_sidebar.html" %}
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-title">Enquiries</div>
+      <div style="font-size:.84rem;color:var(--text-2);">{{ pagination.total }} total</div>
+    </div>
+    <div class="admin-cnt">
+      <div style="display:flex;gap:8px;margin-bottom:1.2rem;">
+        {% for s in ['', 'pending', 'active', 'closed'] %}
+        <a href="{{ url_for('admin_enquiries', status=s) }}"
+           class="btn {% if status_filter==s %}btn-navy{% else %}btn-ghost{% endif %} btn-sm">
+          {{ 'All' if s=='' else s|title }}
+        </a>
+        {% endfor %}
+      </div>
+      <div class="admin-card">
+        <table class="data-tbl">
+          <thead>
+            <tr><th>#</th><th>Buyer</th><th>Vehicle</th><th>Phone</th><th>Email</th><th>Date</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            {% for e in pagination.items %}
+            <tr>
+              <td style="font-size:.75rem;color:var(--text-3);">ENQ-{{ '%04d' % e.id }}</td>
+              <td style="font-weight:600;">{{ e.name }}</td>
+              <td>
+                {% if e.vehicle %}
+                <a href="{{ url_for('vehicle_detail', vid=e.vehicle_id) }}" target="_blank"
+                   style="color:var(--navy-lt);font-size:.82rem;">
+                  {{ e.vehicle.title[:30] }}...
+                </a>
+                {% else %}—{% endif %}
+              </td>
+              <td>{{ e.phone }}</td>
+              <td style="font-size:.82rem;">{{ e.email }}</td>
+              <td style="font-size:.78rem;">{{ e.created_at.strftime('%d %b %Y') }}</td>
+              <td><span class="pill pill-{{ e.status }}">{{ e.status|title }}</span></td>
+              <td>
+                <form method="post" action="{{ url_for('admin_enquiry_status', eid=e.id) }}"
+                      style="display:flex;gap:4px;flex-wrap:wrap;">
+                  {% if e.status == 'pending' %}
+                    <input type="hidden" name="status" value="active">
+                    <button type="submit" class="tbl-btn">Respond</button>
+                  {% elif e.status == 'active' %}
+                    <input type="hidden" name="status" value="closed">
+                    <button type="submit" class="tbl-btn">Close</button>
+                  {% else %}
+                    <span style="font-size:.75rem;color:var(--text-3);">Closed</span>
+                  {% endif %}
+                </form>
+                {% if e.message %}
+                <div style="font-size:.72rem;color:var(--text-3);margin-top:3px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+                     title="{{ e.message }}">{{ e.message }}</div>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" style="text-align:center;padding:2.5rem;color:var(--text-3);">No enquiries found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if pagination.pages > 1 %}
+      <div class="pagination">
+        {% for p in pagination.iter_pages() %}
+          {% if p %}
+            <a href="{{ url_for('admin_enquiries', page=p, status=status_filter) }}"
+               class="page-item {% if p==pagination.page %}active{% endif %}">{{ p }}</a>
+          {% else %}
+            <span class="page-item disabled">&hellip;</span>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
